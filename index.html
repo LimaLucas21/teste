@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avalie Nossos Serviços</title>
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            color: #333;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #4CAF50;
+        }
+        
+        .step.completed {
+            border-left-color: #8BC34A;
+            background: #e8f5e9;
+        }
+        
+        .step-number {
+            background: #4CAF50;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 0;
+            width: 100%;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .btn-google {
+            background: #4285F4;
+        }
+        
+        .btn-google:hover {
+            background: #3367D6;
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status.pending {
+            background: #FFF3CD;
+            color: #856404;
+        }
+        
+        .status.completed {
+            background: #D4EDDA;
+            color: #155724;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #4CAF50;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        #installBtn {
+            background: #FF9800;
+            margin-top: 20px;
+        }
+        
+        #installBtn:hover {
+            background: #F57C00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Avalie Nossos Serviços</h1>
+        <p>Complete as duas etapas para nos ajudar a melhorar!</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <!-- PASSO 1: Formulário Interno -->
+        <div class="step" id="step1">
+            <div class="step-number">1</div>
+            <h3>Avaliação Interna</h3>
+            <p>Preencha nosso formulário de satisfação</p>
+            
+            <div class="status pending" id="status1">
+                ⏳ Aguardando sua avaliação
+            </div>
+            
+            <button class="btn" onclick="openFormStep1()" id="btnStep1">
+                📝 Abrir Formulário
+            </button>
+            
+            <p class="small-text">Após finalizar, <strong>feche a janela do formulário</strong></p>
+        </div>
+        
+        <!-- PASSO 2: Google Review -->
+        <div class="step hidden" id="step2">
+            <div class="step-number">2</div>
+            <h3>Avaliação no Google</h3>
+            <p>Nos ajude também no Google Maps</p>
+            
+            <div class="status pending" id="status2">
+                ⏳ Próximo passo
+            </div>
+            
+            <a href="SEU_LINK_GOOGLE_REVIEW_AQUI" 
+               target="_blank" 
+               class="btn btn-google" 
+               id="btnStep2"
+               onclick="completeStep2()">
+                ⭐ Avaliar no Google
+            </a>
+            
+            <p class="small-text">Clique acima para abrir diretamente no Google</p>
+        </div>
+        
+        <!-- CONCLUSÃO -->
+        <div class="hidden" id="completionMessage">
+            <div class="step completed">
+                <div class="step-number">✓</div>
+                <h3>🎉 Obrigado!</h3>
+                <p>Suas duas avaliações foram registradas.</p>
+                <p>Nós valorizamos muito seu feedback!</p>
+            </div>
+        </div>
+        
+        <button class="btn" id="installBtn" onclick="installPWA()">
+            📲 Instalar App (Funciona Offline)
+        </button>
+    </div>
+
+    <script>
+        // Configurações
+        const GOOGLE_REVIEW_URL = 'SEU_LINK_GOOGLE_REVIEW_AQUI'; // SUBSTITUA AQUI
+        const FORM_URL = 'LINK_DO_SEU_FORMULARIO_AQUI'; // SUBSTITUA AQUI
+        
+        let step1Completed = false;
+        let step2Completed = false;
+        let formWindow = null;
+        
+        // Detectar se é PWA instalado
+        window.addEventListener('appinstalled', () => {
+            document.getElementById('installBtn').style.display = 'none';
+        });
+        
+        // Atualizar barra de progresso
+        function updateProgress() {
+            const progressFill = document.getElementById('progressFill');
+            let progress = 0;
+            
+            if (step1Completed) progress += 50;
+            if (step2Completed) progress += 50;
+            
+            progressFill.style.width = `${progress}%`;
+        }
+        
+        // ABRIR FORMULÁRIO (Passo 1)
+        function openFormStep1() {
+            // Abre formulário em popup
+            formWindow = window.open(
+                FORM_URL,
+                'FormularioAvaliacao',
+                'width=800,height=600,scrollbars=yes'
+            );
+            
+            if (formWindow) {
+                // Atualiza UI
+                document.getElementById('status1').innerHTML = '🔵 Formulário aberto';
+                document.getElementById('status1').className = 'status pending';
+                
+                // Monitora se o popup foi fechado
+                const checkPopup = setInterval(() => {
+                    if (formWindow.closed) {
+                        clearInterval(checkPopup);
+                        completeStep1();
+                    }
+                }, 1000);
+            } else {
+                alert('Permita popups para continuar');
+            }
+        }
+        
+        // COMPLETAR PASSO 1
+        function completeStep1() {
+            step1Completed = true;
+            
+            // Atualiza UI
+            document.getElementById('status1').innerHTML = '✅ Concluído!';
+            document.getElementById('status1').className = 'status completed';
+            document.getElementById('btnStep1').disabled = true;
+            document.getElementById('btnStep1').innerHTML = '✓ Já realizado';
+            
+            // Mostra próximo passo
+            document.getElementById('step2').classList.remove('hidden');
+            document.getElementById('status2').innerHTML = '✨ Pronto para próxima etapa';
+            
+            // Atualiza progresso
+            updateProgress();
+            
+            // Rola para próximo passo
+            document.getElementById('step2').scrollIntoView({behavior: 'smooth'});
+            
+            // Salva no localStorage
+            localStorage.setItem('step1Completed', 'true');
+        }
+        
+        // COMPLETAR PASSO 2
+        function completeStep2() {
+            step2Completed = true;
+            
+            // Atualiza após 3 segundos (tempo para abrir o Google)
+            setTimeout(() => {
+                document.getElementById('status2').innerHTML = '✅ Avaliação no Google realizada';
+                document.getElementById('status2').className = 'status completed';
+                document.getElementById('btnStep2').innerHTML = '✓ Avaliação enviada';
+                
+                // Mostra mensagem final
+                document.getElementById('completionMessage').classList.remove('hidden');
+                document.getElementById('step2').style.display = 'none';
+                
+                updateProgress();
+                
+                // Salva no localStorage
+                localStorage.setItem('step2Completed', 'true');
+                localStorage.setItem('completedDate', new Date().toISOString());
+            }, 3000);
+        }
+        
+        // INSTALAR PWA
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').classList.remove('hidden');
+        });
+        
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('Usuário instalou o PWA');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+        
+        // VERIFICAR PROGRESSO SALVO
+        function loadProgress() {
+            if (localStorage.getItem('step1Completed') === 'true') {
+                step1Completed = true;
+                document.getElementById('status1').innerHTML = '✅ Concluído anteriormente';
+                document.getElementById('status1').className = 'status completed';
+                document.getElementById('btnStep1').disabled = true;
+                document.getElementById('btnStep1').innerHTML = '✓ Já realizado';
+                document.getElementById('step2').classList.remove('hidden');
+            }
+            
+            if (localStorage.getItem('step2Completed') === 'true') {
+                step2Completed = true;
+                document.getElementById('completionMessage').classList.remove('hidden');
+                document.getElementById('step2').style.display = 'none';
+            }
+            
+            updateProgress();
+        }
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            
+            // Se já completou passo 1, foca no passo 2
+            if (step1Completed && !step2Completed) {
+                document.getElementById('status2').innerHTML = '⏳ Continue sua avaliação';
+            }
+            
+            // Esconde botão de instalação se já for PWA
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                document.getElementById('installBtn').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
